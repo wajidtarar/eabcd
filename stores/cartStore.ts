@@ -35,7 +35,7 @@ export const useCartStore = create<CartState>((set, get) => ({
   fetchCart: async () => {
     set({ isLoading: true });
     try {
-      const data = await apiFetch<any>('/cart/');
+      const data = await apiFetch<any>('/cart');
       set({
         items: data.items || [],
         total_items: data.total_items || 0,
