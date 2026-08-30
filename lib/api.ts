@@ -6,7 +6,9 @@ export async function apiFetch<T>(
   options: RequestInit = {}
 ): Promise<T> {
   const { token } = useAuthStore.getState();
-  
+  const finaURL = `${process.env.NEXT_PUBLIC_API_URL}${endpoint}`
+
+  console.log('[apiFetch] finaURL:', finaURL); // 👈 Debug
   console.log('[apiFetch] Endpoint:', endpoint); // 👈 Debug
   console.log('[apiFetch] Token exists?', !!token); // 👈 Debug
 
@@ -20,7 +22,8 @@ export async function apiFetch<T>(
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${endpoint}`, {
+
+  const res = await fetch(finaURL, {
     ...options,
     headers,
   });
