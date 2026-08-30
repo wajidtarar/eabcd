@@ -1,9 +1,12 @@
 // frontend/app/page.tsx
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
+
+// frontend/app/page.tsx (updated imports)
+import { useQuery } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api"; // 👈 NEW IMPORT
 
 // TypeScript interface for our product
 interface Product {
@@ -17,7 +20,7 @@ interface Product {
 }
 
 // Fetch function using the Railway backend
-async function fetchProducts(): Promise<Product[]> {
+async function fetchProducts1(): Promise<Product[]> {
 
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`);
   if (!res.ok) {
@@ -25,6 +28,11 @@ async function fetchProducts(): Promise<Product[]> {
   }
   return res.json();
 }
+
+async function fetchProducts(): Promise<Product[]> {
+  return apiFetch<Product[]>("/api/products"); // 👈 Now uses token if available
+}
+
 
 // Product Card Component (reusable)
 function ProductCard({ product }: { product: Product }) {
