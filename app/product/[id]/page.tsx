@@ -1,71 +1,46 @@
-// frontend/app/product/[id]/page.tsx
+// frontend/app/product/[id]/page.tsx (Additions highlighted)
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { useCartStore } from "@/stores/cartStore"; // 👈 Import cart store
+import { useState } from "react"; // 👈 Import useState
 
-interface Product {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  stock: number;
-  image_url: string;
-  is_active: boolean;
-}
-
-async function fetchProduct(id: string): Promise<Product> {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/products/${id}`
-  );
-  if (!res.ok) {
-    if (res.status === 404) {
-      throw new Error("Product not found");
-    }
-    throw new Error("Failed to fetch product");
-  }
-  return res.json();
-}
+// ... fetchProduct function stays the same ...
 
 export default function ProductDetail() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
+  const { addItem } = useCartStore(); // 👈 Get addItem function
+  const [isAdding, setIsAdding] = useState(false); // 👈 Button state
+  const [message, setMessage] = useState<string | null>(null); // 👈 Feedback
 
   const { data: product, isLoading, error } = useQuery({
     queryKey: ["product", id],
     queryFn: () => fetchProduct(id),
-    enabled: !!id, // Only run if we have an ID
+    enabled: !!id,
   });
 
-  if (isLoading) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-md p-6 animate-pulse">
-          <div className="bg-gray-200 h-64 rounded-lg"></div>
-          <div className="bg-gray-200 h-8 mt-4 rounded"></div>
-          <div className="bg-gray-200 h-4 mt-3 rounded"></div>
-          <div className="bg-gray-200 h-4 mt-2 w-2/3 rounded"></div>
-        </div>
-      </div>
-    );
-  }
+  const handleAddToCart = async () => {
+    if (!product) return;
+    setIsAdding(true);
+    setMessage(null);
+    try {
+      await addItem(product.id, 1);
+      setMessage("✅ Added to cart!");
+      // Remove message after 3 seconds
+      setTimeout(() => setMessage(null), 3000);
+    } catch (err: any) {
+      setMessage(`❌ ${err.message || "Failed to add"}`);
+    } finally {
+      setIsAdding(false);
+    }
+  };
 
-  if (error) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto bg-red-50 border border-red-200 text-red-700 p-6 rounded-lg">
-          <h2 className="font-bold text-xl">Error</h2>
-          <p>{error.message}</p>
-          <Link href="/" className="text-blue-600 underline mt-4 inline-block">
-            ← Back to Shop
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  // ... Loading and Error states stay the same ...
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -119,11 +94,18 @@ export default function ProductDetail() {
               </p>
             </div>
 
+            {/* Add to Cart Button with Feedback */}
+            {message && (
+              <div className={`mt-4 p-2 rounded ${message.includes('✅') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                {message}
+              </div>
+            )}
             <button
-              className="mt-8 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              disabled={!product?.stock || product.stock === 0}
+              onClick={handleAddToCart}
+              disabled={!product?.stock || product.stock === 0 || isAdding}
+              className="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {product?.stock && product.stock > 0 ? "Add to Cart 🛒" : "Out of Stock"}
+              {isAdding ? "Adding..." : (product?.stock && product.stock > 0 ? "Add to Cart 🛒" : "Out of Stock")}
             </button>
           </div>
         </div>

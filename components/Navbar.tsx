@@ -3,11 +3,21 @@
 
 import Link from "next/link";
 import { useAuthStore } from "@/stores/authStore";
+import { useCartStore } from "@/stores/cartStore"; // 👈 Import cart store
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuthStore();
+  const { total_items, fetchCart } = useCartStore();
   const router = useRouter();
+
+  // Fetch cart whenever user logs in/out
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchCart();
+    }
+  }, [isAuthenticated, fetchCart]);
 
   const handleLogout = () => {
     logout();
@@ -21,6 +31,16 @@ export default function Navbar() {
           MyStore
         </Link>
         <div className="flex gap-4 items-center">
+          {/* Cart Link with Badge */}
+          <Link href="/cart" className="relative flex items-center">
+            <span className="text-2xl">🛒</span>
+            {isAuthenticated && total_items > 0 && (
+              <span className="absolute -top-2 -right-3 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                {total_items}
+              </span>
+            )}
+          </Link>
+
           {isAuthenticated ? (
             <>
               <span className="text-gray-700">👋 {user?.full_name || user?.email}</span>
