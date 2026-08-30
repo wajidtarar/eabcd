@@ -8,7 +8,19 @@ import Link from "next/link";
 import { useCartStore } from "@/stores/cartStore"; // 👈 Import cart store
 import { useState } from "react"; // 👈 Import useState
 
-// ... fetchProduct function stays the same ...
+async function fetchProduct(id: string): Promise<any> {
+  
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/api/products/${id}`
+  );
+  if (!res.ok) {
+    if (res.status === 404) {
+      throw new Error("Product not found");
+    }
+    throw new Error("Failed to fetch product");
+  }
+  return res.json();
+}
 
 export default function ProductDetail() {
   const params = useParams();
