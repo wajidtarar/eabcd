@@ -28,7 +28,7 @@ export default function Navbar() {
     <nav className="bg-white shadow-md p-4">
       <div className="container mx-auto flex justify-between items-center">
         <Link href="/" className="text-xl font-bold text-blue-600">
-          MyStore v0.1
+          MyStore v0.2
         </Link>
         <div className="flex gap-4 items-center">
           {/* Cart Link with Badge */}

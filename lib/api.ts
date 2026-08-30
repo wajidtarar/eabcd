@@ -7,6 +7,10 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const { token } = useAuthStore.getState();
   
+  console.log('[apiFetch] Endpoint:', endpoint); // 👈 Debug
+  console.log('[apiFetch] Token exists?', !!token); // 👈 Debug
+
+
   const headers = new Headers({
     'Content-Type': 'application/json',
     ...options.headers,
