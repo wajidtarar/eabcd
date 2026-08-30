@@ -7,13 +7,13 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const { token } = useAuthStore.getState();
   
-  const headers: HeadersInit = {
+  const headers = new Headers({
     'Content-Type': 'application/json',
     ...options.headers,
-  };
+  });
 
   if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+    headers.set('Authorization', `Bearer ${token}`);
   }
 
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${endpoint}`, {
